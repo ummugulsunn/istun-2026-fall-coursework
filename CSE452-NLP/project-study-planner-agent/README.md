@@ -1,7 +1,7 @@
 # Study Planner Agent (MCP-based agentic AI system)
 
 CSE452 Natural Language Processing, term project
-Ümmügülsün Türkmen, 230611056 (individual project)
+Ümmügülsün Türkmen, 230611056
 
 A study assistant for the CSE452 course. The student writes a request in plain English. The agent plans the task, discovers the tools of a custom MCP server, chooses tools one by one, reads every result and decides again until the task is done.
 

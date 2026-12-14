@@ -30,6 +30,12 @@ RETHINK = """Your last call returned "{status}". {hint}
 If you can solve this with information you already have, call a tool now with better arguments.
 If only the student can solve it, or the notes do not contain it, reply DONE."""
 
+# Sent once after a quiz was created: the quiz waits for the student, but the request may have had another part.
+OTHER_PARTS = """The quiz is ready. The student will answer it later, so do not grade it.
+The student's request was: "{request}"
+Did the student also ask for something besides the quiz, for example an explanation or a study plan, that is not done yet?
+If yes, call the tool for that part now. If the quiz was the only thing, reply DONE."""
+
 ANSWER_PROMPT = """You are a study assistant. Write the final answer to the student.
 
 Student's request: {request}
@@ -42,15 +48,15 @@ Your conclusion after the last result: {conclusion}
 Instructions:
 {guide}
 - Use only facts from the tool results. Add nothing that was not requested.
-- Write directly to the student in clear, short English. Do not mention tools or JSON."""
+- Write directly to the student as "you" in clear, short English. Do not mention tools or JSON."""
 
 # What the answer must contain, depending on the tools that were really used.
 ANSWER_GUIDE = {
-    "search_notes": "- Explain the requested content in 2 to 4 sentences, based only on the passages.",
+    "search_notes": "- Explain the requested content in 2 to 4 sentences, based only on the passages. Write abbreviations exactly as in the passages and do not guess what they stand for.",
     "create_quiz": "- Show every quiz question with its id and all options A to D. Do not reveal the answers. Ask the student to reply with the answers.",
-    "grade_quiz": "- Give the score. For each wrong answer give the right answer and a short reason from the passages. If nothing was wrong, congratulate the student and suggest a quiz on another topic.",
-    "create_study_plan": "- Show the plan day by day, exactly as in the result. If a requested topic is not in the plan, say that it was left out and why.",
-    "list_topics": "- Mention only the topics that matter for the request.",
+    "grade_quiz": "- Give the score in percent. For each wrong answer give the right answer and a short reason from the passages. If nothing was wrong, congratulate the student and offer a quiz on another course topic, without naming one.",
+    "create_study_plan": "- Show the plan day by day, with only the day, topic and hours from the result. If a result has left_out, say that these topics were left out because the time is too short. Otherwise do not write about topics that are not in the plan.",
+    "list_topics": "- If the student asked about a topic that is not in the list, first say clearly that the course does not cover it. Then mention only the topics that matter for the request.",
 }
 FAILED_GUIDE = "- Some calls did not succeed. Say in one sentence which part of the request was not possible and why."
 
@@ -194,6 +200,8 @@ class StudyAgent:
             else:
                 output = self.llm.chat(messages, self.tools)
                 thought, call = parse_tool_call(output)
+            if call and last and last.result.get("waits_for_student") and self._find_guessed(call):
+                thought, call = NOTHING_NEW, None               # the quiz is still open: nothing to grade yet
             if call and state.has_call(call):
                 self.on_event("repeat", call["name"])
                 thought, call = NOTHING_NEW, None
@@ -228,6 +236,8 @@ class StudyAgent:
             self.on_event("result", result)
             messages += [{"role": "assistant", "content": output.split("</tool_call>")[0] + "</tool_call>"},
                          {"role": "tool", "content": json.dumps(result)}]
+            if result.get("waits_for_student"):
+                messages.append({"role": "user", "content": OTHER_PARTS.format(request=request)})
 
         messages.append({"role": "assistant", "content": state.answer})
         self.history = (self.history + messages[first_new:])[-12:]
@@ -242,8 +252,8 @@ class StudyAgent:
         if not state.steps or state.steps[-1].reconsidered:
             return ""
         result = state.steps[-1].result
-        if result.get("status") == "needs_student" or result.get("waits_for_student"):
-            return "I need the student's reply before I can continue."
+        if result.get("status") == "needs_student":
+            return "Some information is missing."
         if result in [s.result for s in state.steps[:-1]]:
             return NOTHING_NEW
         return ""
@@ -261,22 +271,48 @@ class StudyAgent:
     def _find_guessed(self, call: dict) -> list[str]:
         """Return the student-only arguments that the student never gave (a guard against invented values)."""
         values = {p: call["arguments"][p] for p in self.student_params[call["name"]] if p in call["arguments"]}
+        if isinstance(values.get("answers"), dict) and self._wrote_answers(values["answers"]):
+            del values["answers"]                               # found by code, no LLM needed
         if not values:
             return []
         said = " | ".join(self.student_said[-6:])
         prompt = SOURCE_PROMPT.format(messages=said, values=json.dumps(values))
         quotes = parse_json(self.llm.chat([{"role": "user", "content": prompt}], max_tokens=80))
 
+        text = said.lower()
+
         def proven(name) -> bool:
-            """The model must quote the student. Code checks that the quote is real and contains the quiz answers."""
+            """The model must quote the student. Code checks that the quote is real and contains the quiz answers.
+            Two values cannot share one quote: "3 days" does not prove "3 hours"."""
+            nonlocal text
             quote = str(quotes.get(name) or "").lower()
-            if not quote or quote not in said.lower():
+            parts = [p.strip() for p in quote.split(",") if p.strip()] if not isinstance(values[name], dict) else [quote]
+            if not quote or not parts:
                 return False
+            for part in parts:
+                place = text.rfind(part)
+                if place < 0 or (part.isdigit() and part not in re.findall(r"\d+", self.student_said[-1])):
+                    return False
+                text = text[:place] + "#" * len(part) + text[place + len(part):]
             given = [str(a).lower() for a in values[name].values()] if isinstance(values[name], dict) else []
             words = re.findall(r"\w+", quote)
             return all(words.count(a) >= given.count(a) for a in given)
 
-        return [name for name in values if not proven(name)]
+        # The longest quote first, so that a short one cannot take a piece of it.
+        return [name for name in sorted(values, key=lambda n: -len(str(quotes.get(n) or ""))) if not proven(name)]
+
+    def _wrote_answers(self, answers: dict) -> bool:
+        """True if the student wrote every answer in a usual form: "1 A", "1) a", "2: C" or "rag-1 B".
+        After a full id any text may follow. After a bare number it may not, because of "1 a day"."""
+        said = " | ".join(self.student_said[-6:])
+        end = r"(?=\s*(?:[,;.)|]|$|and\b|\d|[a-z_]+-\d))"
+
+        def wrote(question_id, letter) -> bool:
+            number, letter = re.escape(question_id.rpartition("-")[2]), re.escape(str(letter))
+            sep = r"\s*[-.):=]?\s*"
+            return bool(re.search(rf"(?<![\w-])(?:{re.escape(question_id)}{sep}{letter}\b|{number}{sep}{letter}{end})", said, re.I))
+
+        return bool(answers) and all(wrote(i, a) for i, a in answers.items())
 
     def _make_plan(self, request: str) -> dict:
         tools = "\n".join(f"- {t['name']}: {t['description'].splitlines()[0]}" for t in self.mcp.tools)
@@ -290,13 +326,17 @@ class StudyAgent:
             return text.removeprefix("Thought:").strip()
         good = [s for s in state.steps if s.status == "ok"]
         guide = [ANSWER_GUIDE[t] for t in dict.fromkeys(s.tool for s in good) if t in ANSWER_GUIDE]
+        if len(guide) > 1:
+            guide.append("- Cover every part of the request, not only the last one.")
         if len(good) < len(state.steps):
             guide.append(FAILED_GUIDE)
         if any(s.status == "needs_student" for s in state.steps):
-            guide.append("- Ask the student for the missing information in one clear question.")
+            guide.append("- Speak to the student as \"you\" and ask for the missing information in one clear question.")
         results = "\n".join(f"{s.tool}: {json.dumps(s.result)}" for s in state.steps)
         if not any(s.tool == "create_study_plan" for s in good):
             guide.append("- There is no study plan. Never write one. If the student wants one, ask for the days and hours per day.")
+        if not any(s.tool == "create_quiz" for s in good):
+            guide.append("- There is no quiz. Never write quiz questions yourself.")
         prompt = ANSWER_PROMPT.format(request=state.request, results=results, conclusion=text or "none", guide="\n".join(guide))
         return self.llm.chat([{"role": "user", "content": prompt}])
 
@@ -304,6 +344,9 @@ class StudyAgent:
         """Completion check. Returns what is missing, or an empty string if the task is done."""
         if not draft:
             return "a final answer"
+        if state.steps and all(s.tool == "search_notes" and s.status == "ok" for s in state.steps) \
+                and re.search(r"\b(quiz|questions? (on|about|from)|test me|\w+ \w+ questions)\b", state.request, re.I):
+            return "the quiz. Questions must come from create_quiz, never write them yourself"
         if not state.steps and not state.plan.get("needs_tools"):
             return ""
         prompt = CHECK_PROMPT.format(request=state.request, steps=state.summary(), draft=draft)

@@ -49,10 +49,19 @@ def read_progress() -> dict:
 
 
 def check_topic(topic: str) -> str:
+    """Return the topic id. Other names are accepted if they fit only one topic: a part of the id or title
+    ("agents and MCP") or a name that contains the id ("few-shot prompting")."""
     key = topic.strip().lower().replace(" ", "_").replace("-", "_")
-    if key not in TOPICS:
-        raise ToolError(f"Unknown topic '{topic}'. Valid topics: {', '.join(TOPICS)}")
-    return key
+    if key in TOPICS:
+        return key
+    words = set(re.findall(r"[a-z]+", topic.lower())) - {"and"}
+    fits = [t for t, i in TOPICS.items() if words and words <= set(re.findall(r"[a-z]+", f"{t} {i['title']}".lower().replace("_", " ")))]
+    fits = fits or [t for t in TOPICS if set(t.split("_")) <= words]
+    if len(fits) != 1:
+        raise ToolError(f"Unknown topic '{topic}'. Valid topics: {', '.join(TOPICS)}. "
+                        "If one of them is in the student's request, call the tool again with it. "
+                        "Otherwise do not use another topic and say that the course does not cover this one.")
+    return fits[0]
 
 
 # ---------- BM25 search ----------
@@ -116,7 +125,7 @@ def create_quiz(topic: str, num_questions: int = 3) -> dict:
     key = check_topic(topic)
     pool = [q for q in QUESTIONS.values() if q["topic"] == key]
     if not 1 <= num_questions <= len(pool):
-        raise ToolError(f"num_questions must be between 1 and {len(pool)} for topic '{key}'.")
+        raise ToolError(f"There are only {len(pool)} questions about '{key}', so num_questions must be between 1 and {len(pool)}.")
     return {"status": "ok", "topic": key, "waits_for_student": True, "questions": [
         {"id": q["id"], "question": q["question"], "options": q["options"]} for q in pool[:num_questions]]}
 
@@ -180,7 +189,7 @@ def create_study_plan(topics: list[str], days: Annotated[int, FROM_STUDENT],
                 fits.append(t)
                 left -= need[t]
         return {"status": "infeasible", "required_hours": required, "available_hours": available,
-                "hours_per_topic": need, "topics_that_fit": fits,
+                "hours_per_topic": need, "topics_that_fit": fits, "left_out": [t for t in order if t not in fits],
                 "hint": "Call create_study_plan again with only topics_that_fit and tell the student what was left out."}
 
     plan, day, free = [], 1, hours_per_day
