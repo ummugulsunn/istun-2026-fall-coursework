@@ -49,8 +49,8 @@ PAIRS = [
      "Yesterday she bought a car."),
     # Similar words, different meaning
     ("Similar words, different meaning",
-     "The bank approved my loan application.",
-     "We had a picnic on the river bank."),
+     "She went to the bank to deposit some money.",
+     "She went to the bank to watch the river."),
     ("Similar words, different meaning",
      "The new update fixed the battery problem.",
      "The new update did not fix the battery problem."),
@@ -85,8 +85,8 @@ def tfidf_similarities(sentences, n_pairs):
     # A single vectorizer is fitted on the whole collection (all 20 sentences),
     # so every sentence lives in the same vocabulary / IDF space.
     # Defaults: lowercasing, word tokens of 2+ characters, smooth IDF, L2 norm.
-    # Stop words are kept on purpose: removing them would also remove "not"
-    # and make the negation pair look identical.
+    # Stop words are kept on purpose: the English stop word list contains "not",
+    # which carries the meaning of the negation pair.
     vectorizer = TfidfVectorizer()
     matrix = vectorizer.fit_transform(sentences)
     return pair_cosines(matrix, n_pairs), len(vectorizer.vocabulary_)
@@ -103,6 +103,7 @@ def bert_embeddings(sentences):
     hidden = model(**batch).last_hidden_state      # (n, tokens, 768)
 
     # Mean pooling: average the token vectors, ignoring padding positions.
+    # [CLS] and [SEP] are real tokens of the input, so they are included.
     mask = batch["attention_mask"].unsqueeze(-1).float()
     mean = (hidden * mask).sum(dim=1) / mask.sum(dim=1)
 

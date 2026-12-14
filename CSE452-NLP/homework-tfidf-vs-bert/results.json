@@ -25,18 +25,18 @@
       "category": "Different words, similar meaning",
       "sentence_1": "She purchased an automobile yesterday.",
       "sentence_2": "Yesterday she bought a car.",
-      "tfidf": 0.38,
+      "tfidf": 0.35,
       "bert_mean": 0.9,
       "bert_cls": 0.96
     },
     {
       "pair": 4,
       "category": "Similar words, different meaning",
-      "sentence_1": "The bank approved my loan application.",
-      "sentence_2": "We had a picnic on the river bank.",
-      "tfidf": 0.18,
-      "bert_mean": 0.62,
-      "bert_cls": 0.83
+      "sentence_1": "She went to the bank to deposit some money.",
+      "sentence_2": "She went to the bank to watch the river.",
+      "tfidf": 0.68,
+      "bert_mean": 0.76,
+      "bert_cls": 0.92
     },
     {
       "pair": 5,
@@ -52,7 +52,7 @@
       "category": "Similar words, different meaning",
       "sentence_1": "The museum opens at nine on Sundays.",
       "sentence_2": "The museum closes at nine on Sundays.",
-      "tfidf": 0.79,
+      "tfidf": 0.8,
       "bert_mean": 0.97,
       "bert_cls": 0.98
     },

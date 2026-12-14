@@ -1,10 +1,10 @@
 pair,category,sentence_1,sentence_2,tfidf,bert_mean,bert_cls
 1,"Different words, similar meaning",The meeting was postponed until next week.,They delayed the gathering by seven days.,0.02,0.75,0.91
 2,"Different words, similar meaning",The child is frightened of the dark.,Darkness scares the little kid.,0.06,0.82,0.94
-3,"Different words, similar meaning",She purchased an automobile yesterday.,Yesterday she bought a car.,0.38,0.9,0.96
-4,"Similar words, different meaning",The bank approved my loan application.,We had a picnic on the river bank.,0.18,0.62,0.83
+3,"Different words, similar meaning",She purchased an automobile yesterday.,Yesterday she bought a car.,0.35,0.9,0.96
+4,"Similar words, different meaning",She went to the bank to deposit some money.,She went to the bank to watch the river.,0.68,0.76,0.92
 5,"Similar words, different meaning",The new update fixed the battery problem.,The new update did not fix the battery problem.,0.65,0.94,0.97
-6,"Similar words, different meaning",The museum opens at nine on Sundays.,The museum closes at nine on Sundays.,0.79,0.97,0.98
+6,"Similar words, different meaning",The museum opens at nine on Sundays.,The museum closes at nine on Sundays.,0.8,0.97,0.98
 7,Unrelated meaning,The volcano erupted after centuries of silence.,My laptop battery drains very quickly.,0.0,0.53,0.87
 8,Unrelated meaning,He plays the violin every evening.,Interest rates rose sharply in March.,0.0,0.56,0.77
 9,Unrelated meaning,Penguins live in the Southern Hemisphere.,Please submit your report by Friday.,0.0,0.5,0.76
