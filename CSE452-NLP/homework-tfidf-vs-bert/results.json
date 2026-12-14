@@ -1,0 +1,96 @@
+{
+  "model": "bert-base-uncased",
+  "vocab_size": 87,
+  "pairs": [
+    {
+      "pair": 1,
+      "category": "Different words, similar meaning",
+      "sentence_1": "The meeting was postponed until next week.",
+      "sentence_2": "They delayed the gathering by seven days.",
+      "tfidf": 0.02,
+      "bert_mean": 0.75,
+      "bert_cls": 0.91
+    },
+    {
+      "pair": 2,
+      "category": "Different words, similar meaning",
+      "sentence_1": "The child is frightened of the dark.",
+      "sentence_2": "Darkness scares the little kid.",
+      "tfidf": 0.06,
+      "bert_mean": 0.82,
+      "bert_cls": 0.94
+    },
+    {
+      "pair": 3,
+      "category": "Different words, similar meaning",
+      "sentence_1": "She purchased an automobile yesterday.",
+      "sentence_2": "Yesterday she bought a car.",
+      "tfidf": 0.38,
+      "bert_mean": 0.9,
+      "bert_cls": 0.96
+    },
+    {
+      "pair": 4,
+      "category": "Similar words, different meaning",
+      "sentence_1": "The bank approved my loan application.",
+      "sentence_2": "We had a picnic on the river bank.",
+      "tfidf": 0.18,
+      "bert_mean": 0.62,
+      "bert_cls": 0.83
+    },
+    {
+      "pair": 5,
+      "category": "Similar words, different meaning",
+      "sentence_1": "The new update fixed the battery problem.",
+      "sentence_2": "The new update did not fix the battery problem.",
+      "tfidf": 0.65,
+      "bert_mean": 0.94,
+      "bert_cls": 0.97
+    },
+    {
+      "pair": 6,
+      "category": "Similar words, different meaning",
+      "sentence_1": "The museum opens at nine on Sundays.",
+      "sentence_2": "The museum closes at nine on Sundays.",
+      "tfidf": 0.79,
+      "bert_mean": 0.97,
+      "bert_cls": 0.98
+    },
+    {
+      "pair": 7,
+      "category": "Unrelated meaning",
+      "sentence_1": "The volcano erupted after centuries of silence.",
+      "sentence_2": "My laptop battery drains very quickly.",
+      "tfidf": 0.0,
+      "bert_mean": 0.53,
+      "bert_cls": 0.87
+    },
+    {
+      "pair": 8,
+      "category": "Unrelated meaning",
+      "sentence_1": "He plays the violin every evening.",
+      "sentence_2": "Interest rates rose sharply in March.",
+      "tfidf": 0.0,
+      "bert_mean": 0.56,
+      "bert_cls": 0.77
+    },
+    {
+      "pair": 9,
+      "category": "Unrelated meaning",
+      "sentence_1": "Penguins live in the Southern Hemisphere.",
+      "sentence_2": "Please submit your report by Friday.",
+      "tfidf": 0.0,
+      "bert_mean": 0.5,
+      "bert_cls": 0.76
+    },
+    {
+      "pair": 10,
+      "category": "Identical",
+      "sentence_1": "Fresh bread smells wonderful in the morning.",
+      "sentence_2": "Fresh bread smells wonderful in the morning.",
+      "tfidf": 1.0,
+      "bert_mean": 1.0,
+      "bert_cls": 1.0
+    }
+  ]
+}

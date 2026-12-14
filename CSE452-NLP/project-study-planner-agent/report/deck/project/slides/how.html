@@ -1,0 +1,42 @@
+<section id="how">
+<h2>How it works</h2>
+<div class="parts">
+<div class="box agent">
+<h3>Agent with Qwen3-4B</h3>
+<p class="file">agent.py</p>
+<p class="go">Plan the request</p>
+<div class="loop">
+<p class="go">Choose one tool</p>
+<p class="go">Call it through MCP</p>
+<p class="go">Read the result</p>
+<p class="again">Repeats until finished</p>
+</div>
+<p class="go">Write the answer</p>
+</div>
+<div class="wire">
+<div><p class="mono">list_tools</p><svg aria-label="Arrow from agent to server" width="280" height="28" viewBox="0 0 280 28"><path d="M4 14H268M252 3L272 14L252 25" fill="none" stroke="#1C5A96" stroke-width="4"/></svg></div>
+<div><p class="mono">call_tool</p><svg aria-label="Arrow from agent to server" width="280" height="28" viewBox="0 0 280 28"><path d="M4 14H268M252 3L272 14L252 25" fill="none" stroke="#1C5A96" stroke-width="4"/></svg></div>
+<div><p class="mono">result</p><svg aria-label="Arrow from server to agent" width="280" height="28" viewBox="0 0 280 28"><path d="M276 14H12M28 3L8 14L28 25" fill="none" stroke="#1C5A96" stroke-width="4"/></svg></div>
+</div>
+<div class="box server">
+<h3>My MCP server</h3>
+<p class="file">study_server.py, over stdio</p>
+<div class="tools">
+<div><p class="name">search_notes</p><p class="does">finds notes (BM25)</p></div>
+<div><p class="name">create_quiz</p><p class="does">makes questions</p></div>
+<div><p class="name">grade_quiz</p><p class="does">score, weak topics</p></div>
+<div><p class="name">create_study_plan</p><p class="does">plan, or “infeasible”</p></div>
+<div><p class="name">list_topics</p><p class="does">topics, last scores</p></div>
+</div>
+</div>
+</div>
+<p class="rule">The code has no tool order. The agent must not guess days, hours or quiz answers.</p>
+<p class="num">2</p>
+<aside>On the left is the agent, on the right is my MCP server. They are two separate programs.
+They talk with the MCP protocol over stdio.
+First the agent asks the server which tools it has. This is list tools.
+Then it makes a plan, chooses one tool, and reads the result.
+If the task is not finished, it repeats these steps and decides again.
+There is no tool order in the code. The model chooses.
+And it is not allowed to guess my days, my hours or my quiz answers.</aside>
+</section>

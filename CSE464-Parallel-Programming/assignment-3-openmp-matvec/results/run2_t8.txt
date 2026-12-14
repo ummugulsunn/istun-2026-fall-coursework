@@ -1,0 +1,15 @@
+Enter number of rows M (>= 3000): Enter number of columns N (>= 3000): 
+Matrix-vector multiplication y = A * x
+A: 3000 x 3000, x: 3000, y: 3000, values 0-9, median of 7 runs
+Threads: 8 (logical processors available: 8)
+
+Version                      Time (ms)   Speedup   Correct
+----------------------------------------------------------
+serial                           7.444     1.000         -
+parallel for (default)           1.619     4.598       yes
+schedule(static)                 1.666     4.469       yes
+schedule(dynamic, 4)             1.315     5.661       yes
+schedule(guided)                 1.333     5.584       yes
+
+y[0] = 59674, sum of y = 179157187
+All parallel results are identical to the serial result.

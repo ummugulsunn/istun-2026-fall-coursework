@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+data/progress.json
+.DS_Store

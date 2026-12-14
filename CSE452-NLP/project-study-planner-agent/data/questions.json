@@ -1,0 +1,338 @@
+[
+ {
+  "id": "text_classification-1",
+  "topic": "text_classification",
+  "question": "Which metric answers: how many of the predicted positives are correct?",
+  "options": {
+   "A": "Recall",
+   "B": "Precision",
+   "C": "Accuracy",
+   "D": "IDF"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "text_classification-2",
+  "topic": "text_classification",
+  "question": "A spam filter has TP = 80, FP = 20 and FN = 20. What is its recall?",
+  "options": {
+   "A": "0.80",
+   "B": "0.20",
+   "C": "0.50",
+   "D": "1.00"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "text_classification-3",
+  "topic": "text_classification",
+  "question": "What does Naive Bayes assume about the words of a document?",
+  "options": {
+   "A": "They are sorted",
+   "B": "They have equal length",
+   "C": "They are unique",
+   "D": "They are independent given the class"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "text_classification-4",
+  "topic": "text_classification",
+  "question": "Which word gets the highest TF-IDF weight?",
+  "options": {
+   "A": "One that occurs in every document",
+   "B": "One that is missing from the document",
+   "C": "One frequent in this document but rare in the others",
+   "D": "The longest word"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "embeddings-1",
+  "topic": "embeddings",
+  "question": "What does cosine similarity measure?",
+  "options": {
+   "A": "The angle between two vectors",
+   "B": "The vocabulary size",
+   "C": "The number of shared letters",
+   "D": "The length of a vector"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "embeddings-2",
+  "topic": "embeddings",
+  "question": "Which model predicts the center word from its context?",
+  "options": {
+   "A": "Skip-Gram",
+   "B": "GloVe",
+   "C": "CBOW",
+   "D": "BM25"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "embeddings-3",
+  "topic": "embeddings",
+  "question": "Why can FastText build a vector for an unseen word?",
+  "options": {
+   "A": "It searches the web",
+   "B": "It sums character n-gram vectors",
+   "C": "It copies the nearest word",
+   "D": "It uses one-hot vectors"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "embeddings-4",
+  "topic": "embeddings",
+  "question": "Why is Word2Vec called a static embedding?",
+  "options": {
+   "A": "It cannot be trained",
+   "B": "It has only one dimension",
+   "C": "It ignores rare words",
+   "D": "A word has the same vector in every sentence"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "transformers-1",
+  "topic": "transformers",
+  "question": "Why are attention scores divided by sqrt(d_k)?",
+  "options": {
+   "A": "To add word order",
+   "B": "To reduce the vocabulary",
+   "C": "To keep softmax out of regions with vanishing gradients",
+   "D": "To mask future words"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "transformers-2",
+  "topic": "transformers",
+  "question": "What does positional encoding provide?",
+  "options": {
+   "A": "Word order information",
+   "B": "A smaller model",
+   "C": "Extra training data",
+   "D": "A loss function"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "transformers-3",
+  "topic": "transformers",
+  "question": "Which statement about BERT is correct?",
+  "options": {
+   "A": "It is decoder-only",
+   "B": "It is an encoder-only, bidirectional model",
+   "C": "It predicts the next word",
+   "D": "It cannot classify text"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "transformers-4",
+  "topic": "transformers",
+  "question": "How does the decoder hide future words?",
+  "options": {
+   "A": "It deletes them from the data",
+   "B": "It sorts them",
+   "C": "It sets their embeddings to one",
+   "D": "It writes minus infinity before softmax"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "retrieval-1",
+  "topic": "retrieval",
+  "question": "What does Reciprocal Rank Fusion combine?",
+  "options": {
+   "A": "Raw similarity scores",
+   "B": "Token counts",
+   "C": "Ranks from several result lists",
+   "D": "Two language models"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "retrieval-2",
+  "topic": "retrieval",
+  "question": "What does ANN search trade for speed?",
+  "options": {
+   "A": "A small amount of recall",
+   "B": "All metadata",
+   "C": "The query text",
+   "D": "The embedding model"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "retrieval-3",
+  "topic": "retrieval",
+  "question": "Why is a cross-encoder used for re-ranking only?",
+  "options": {
+   "A": "It ignores the query",
+   "B": "It is more accurate but slower",
+   "C": "It needs no model",
+   "D": "It only works on images"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "retrieval-4",
+  "topic": "retrieval",
+  "question": "Which search is best for an exact product code?",
+  "options": {
+   "A": "Semantic search only",
+   "B": "Random search",
+   "C": "Greedy decoding",
+   "D": "Lexical search such as BM25"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "prompting-1",
+  "topic": "prompting",
+  "question": "What happens when the temperature is below 1?",
+  "options": {
+   "A": "The distribution becomes sharper",
+   "B": "All tokens become equal",
+   "C": "The vocabulary grows",
+   "D": "The ranking is reversed"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "prompting-2",
+  "topic": "prompting",
+  "question": "What does top-p sampling keep?",
+  "options": {
+   "A": "Always three tokens",
+   "B": "Only the last token",
+   "C": "The smallest set whose cumulative probability reaches p",
+   "D": "Tokens longer than p"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "prompting-3",
+  "topic": "prompting",
+  "question": "What does few-shot prompting add to the instruction?",
+  "options": {
+   "A": "New model weights",
+   "B": "Examples",
+   "C": "A database",
+   "D": "A higher temperature"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "prompting-4",
+  "topic": "prompting",
+  "question": "What does self-consistency do?",
+  "options": {
+   "A": "Uses one greedy answer",
+   "B": "Removes the prompt",
+   "C": "Checks the spelling",
+   "D": "Samples several answers and takes the majority"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "rag-1",
+  "topic": "rag",
+  "question": "What is the correct order of the RAG steps?",
+  "options": {
+   "A": "Generation, indexing, retrieval, augmentation",
+   "B": "Indexing, retrieval, augmentation, generation",
+   "C": "Retrieval, generation, indexing, augmentation",
+   "D": "Augmentation, indexing, generation, retrieval"
+  },
+  "answer": "B"
+ },
+ {
+  "id": "rag-2",
+  "topic": "rag",
+  "question": "What does groundedness measure?",
+  "options": {
+   "A": "Whether the answer is supported by the context",
+   "B": "How fast the search is",
+   "C": "The number of chunks",
+   "D": "The length of the answer"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "rag-3",
+  "topic": "rag",
+  "question": "What does CRAG do when the retrieved documents are irrelevant?",
+  "options": {
+   "A": "It answers anyway",
+   "B": "It deletes the index",
+   "C": "It retrains the model",
+   "D": "It falls back to web search"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "rag-4",
+  "topic": "rag",
+  "question": "What does HyDE embed for the search?",
+  "options": {
+   "A": "The document title",
+   "B": "The user's name",
+   "C": "A hypothetical answer",
+   "D": "The system prompt"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "agents_mcp-1",
+  "topic": "agents_mcp",
+  "question": "Which MCP component runs the tool code?",
+  "options": {
+   "A": "The host",
+   "B": "The user",
+   "C": "The LLM",
+   "D": "The server"
+  },
+  "answer": "D"
+ },
+ {
+  "id": "agents_mcp-2",
+  "topic": "agents_mcp",
+  "question": "What describes the parameters of an MCP tool?",
+  "options": {
+   "A": "A JSON Schema",
+   "B": "A PDF file",
+   "C": "An embedding",
+   "D": "A temperature value"
+  },
+  "answer": "A"
+ },
+ {
+  "id": "agents_mcp-3",
+  "topic": "agents_mcp",
+  "question": "What is the order of the ReAct loop?",
+  "options": {
+   "A": "Act, sleep, repeat",
+   "B": "Observe, delete, act",
+   "C": "Reason, act, observe",
+   "D": "Index, embed, store"
+  },
+  "answer": "C"
+ },
+ {
+  "id": "agents_mcp-4",
+  "topic": "agents_mcp",
+  "question": "Which MCP building block is read-only data?",
+  "options": {
+   "A": "Tools",
+   "B": "Resources",
+   "C": "Prompts",
+   "D": "Agents"
+  },
+  "answer": "B"
+ }
+]
