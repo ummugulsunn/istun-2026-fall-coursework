@@ -13,4 +13,4 @@ Assignments and projects of my last year in Computer Engineering at Istanbul Hea
 | CSE464 Parallel Programming | Assignment 4: barriers with Pthreads | [assignment-4-pthreads-barrier](CSE464-Parallel-Programming/assignment-4-pthreads-barrier) |
 | CSE464 Parallel Programming | Project: image pipeline (OpenMP, MPI) | code in [cse464-parallel-image-pipeline](https://github.com/ummugulsunn/cse464-parallel-image-pipeline) |
 
-Each folder holds the submitted files together with the report source and the raw results.
+Each folder holds the submitted files together with the report source and the raw results. The `presentation` folders hold the speaker scripts and slide-by-slide Q&A notes used in class (CSE412 video: see `CSE412-Robotics/submission/CSE412_Video_Link.txt`).

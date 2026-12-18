@@ -6,7 +6,7 @@
 // Ümmügülsün Türkmen
 //
 // Build : g++ -O2 -std=c++17 -pthread Ummugulsun_Turkmen_Pthreads_1.cpp -o pthreads_1
-// Run   : ./pthreads_1 <threads> [array_size] [barrier|nobarrier] [own|shift]
+// Run   : ./pthreads_1 [threads] [array_size] [barrier|nobarrier] [own|shift]
 //         ./pthreads_1 8                    -> 8 threads, 10^8 elements, with barrier
 //
 // Two-phase computation:
@@ -21,9 +21,17 @@
 // =====================================================================
 
 #include <pthread.h>
+
+// CPU time is read from the operating system: getrusage on macOS/Linux,
+// GetProcessTimes on Windows (MinGW has no sys/resource.h).
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <sys/resource.h>
+#endif
 
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -32,7 +40,7 @@
 // ------------------------- shared (global) data -------------------------
 static int*      A            = nullptr;       // global integer array
 static long long n            = 100000000LL;   // array size (default 10^8)
-static int       thread_count = 1;             // number of threads (from command line)
+static int       thread_count = 8;             // number of threads (default 8, or from command line)
 static bool      use_barrier  = true;          // experiment switch
 static bool      shift_phase2 = false;         // experiment switch
 
@@ -60,10 +68,18 @@ static double now() {
 
 // user + system CPU time of the whole process (all threads), in seconds
 static double cpu_time() {
+#ifdef _WIN32
+    FILETIME created, ended, kernel, user;   // kernel and user are in units of 100 ns
+    GetProcessTimes(GetCurrentProcess(), &created, &ended, &kernel, &user);
+    double k = kernel.dwHighDateTime * 4294967296.0 + kernel.dwLowDateTime;
+    double u = user.dwHighDateTime * 4294967296.0 + user.dwLowDateTime;
+    return (k + u) * 1e-7;
+#else
     rusage ru;
     getrusage(RUSAGE_SELF, &ru);
     return ru.ru_utime.tv_sec + ru.ru_utime.tv_usec * 1e-6 +
            ru.ru_stime.tv_sec + ru.ru_stime.tv_usec * 1e-6;
+#endif
 }
 
 // Block partition: thread "rank" gets [first, last). If n is not divisible by
@@ -96,7 +112,8 @@ static void barrier_busy_wait() {
 
 // ------------------------- thread function -------------------------
 static void* worker(void* rank_arg) {
-    long rank = (long) rank_arg;  // rank passed as long -> void* -> long
+    // rank passed as intptr_t -> void* -> intptr_t (long is only 32 bits on 64-bit Windows)
+    long rank = (long) (intptr_t) rank_arg;
     long long first, last;
     block_range(rank, &first, &last);
 
@@ -129,16 +146,13 @@ static void* worker(void* rank_arg) {
 
 // ------------------------- main -------------------------
 int main(int argc, char* argv[]) {
-    if (argc < 2) {
-        std::fprintf(stderr, "usage: %s <threads> [array_size] [barrier|nobarrier] [own|shift]\n", argv[0]);
-        return 1;
-    }
-    thread_count = std::atoi(argv[1]);
+    // every argument is optional: without arguments, 8 threads and 10^8 elements
+    if (argc >= 2) thread_count = std::atoi(argv[1]);
     if (argc >= 3) n = std::atoll(argv[2]);
     if (argc >= 4) use_barrier  = std::strcmp(argv[3], "nobarrier") != 0;
     if (argc >= 5) shift_phase2 = std::strcmp(argv[4], "shift") == 0;
     if (thread_count < 1 || n < thread_count) {
-        std::fprintf(stderr, "invalid arguments\n");
+        std::fprintf(stderr, "usage: %s [threads] [array_size] [barrier|nobarrier] [own|shift]\n", argv[0]);
         return 1;
     }
 
@@ -162,7 +176,7 @@ int main(int argc, char* argv[]) {
     double cpu0 = cpu_time();
     t_start = std::chrono::steady_clock::now();
     for (long t = 0; t < thread_count; t++)
-        pthread_create(&handles[t], nullptr, worker, (void*) t);
+        pthread_create(&handles[t], nullptr, worker, (void*) (intptr_t) t);
     for (int t = 0; t < thread_count; t++)
         pthread_join(handles[t], nullptr);
     double wall = now();

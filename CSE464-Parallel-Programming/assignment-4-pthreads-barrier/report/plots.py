@@ -1,26 +1,30 @@
-import json, sys
-import matplotlib; matplotlib.use('Agg')
+"""Draws the two-panel performance figure from results/summary.json.
+Run from the assignment folder: python report/plots.py"""
+import json
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-d = json.load(open(sys.argv[1])); out = sys.argv[2]
-T = d['T']; S = d['summary']
-plt.rcParams.update({'font.family': ['Helvetica Neue', 'DejaVu Sans'], 'font.size': 11,
-  'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
-  'grid.color': '#D2D9E3', 'axes.axisbelow': True, 'savefig.dpi': 200})
-C = {'busy': ('#E2802F', 'busy-wait + mutex'), 'cond': ('#1F6FB2', 'condition variable')}
-def base(ax, ylabel):
-    ax.axvspan(8, 64, color='#ECEFF3', lw=0, zorder=0)
-    ax.text(22.6, ax.get_ylim()[1]*0.93, 'more threads than cores (8)', ha='center', fontsize=8.5, color='#586378')
-    ax.set_xscale('log', base=2); ax.set_xticks(T); ax.set_xticklabels([str(t) for t in T])
-    ax.set_xlabel('number of threads'); ax.set_ylabel(ylabel); ax.grid(axis='x', visible=False)
-    ax.legend(frameon=False, fontsize=9, loc='upper left')
-for key, ylabel, fname, scale in [('wall', 'execution (wall) time (ms)', 'fig_time.png', 1000),
-                                  ('cpu', 'CPU time, all threads (ms)', 'fig_cpu.png', 1000),
-                                  ('wait_avg', 'average barrier wait (ms)', 'fig_wait.png', 1000)]:
-    fig, ax = plt.subplots(figsize=(7, 3.5))
-    top = max(S[a][str(t)][key] for a in C for t in T) * scale * 1.18
-    ax.set_ylim(0, top)
-    for a, (c, lab) in C.items():
-        ax.plot(T, [S[a][str(t)][key] * scale for t in T], 'o-', color=c, lw=2, ms=5, label=lab)
-    base(ax, ylabel)
-    fig.tight_layout(); fig.savefig(f'{out}/{fname}'); plt.close(fig)
-print('ok')
+
+plt.rcParams.update({"font.family": "serif", "font.serif": ["CMU Serif", "Times New Roman"],
+                     "font.size": 9, "mathtext.fontset": "cm"})
+d = json.load(open("results/summary.json"))
+T, S = d["T"], d["summary"]
+fig, axes = plt.subplots(1, 2, figsize=(6.7, 2.7))
+for ax, key, title in zip(axes, ("wall", "cpu"), ("(a) Wall time", "(b) CPU time, all threads")):
+    for a, color, style, label in (("busy", "#b03a2e", "s-", "Busy-wait + mutex"),
+                                   ("cond", "#2b4c7e", "o--", "Condition variable")):
+        ax.plot(T, [S[a][str(t)][key] * 1000 for t in T], style, color=color, lw=1.4, ms=4, label=label)
+    ax.axvline(8, color="black", lw=0.6, ls=":")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(T, [str(t) for t in T])
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.08)
+    ax.text(7.4, ax.get_ylim()[1] * 0.97, "8 cores", ha="right", va="top", fontsize=8)
+    ax.set(xlabel="Number of threads", ylabel="Time (ms)")
+    ax.set_title(title, fontsize=9.5)
+    ax.grid(axis="y", lw=0.4, color="#dddddd")
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+h, l = axes[0].get_legend_handles_labels()
+fig.legend(h, l, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.07))
+fig.tight_layout()
+fig.savefig("report/fig_performance.png", dpi=300, bbox_inches="tight")
